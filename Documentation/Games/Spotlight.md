@@ -11,6 +11,10 @@ Abbreviations: `SGC` = `Assets/Games/Spotlight/Scripts/SpotlightGameController.c
 
 ## 1. Overview & paradigm
 
+![Spotlight trial screen on the test tablet, with each SSVEP disc's frequency and start trigger marked](images/spotlight_screen_annotated.png)
+
+*Real screenshot from the test tablet (3200×2136, 120 Hz) taken on 2026-11-27 during a single-disc trial cueing the top-right disc. The amber labels were added afterwards and are not shown to participants. The flicker captured in this frame is mid-cycle, so the discs show different contrasts. The telemetry readout (top right) appears only when **Show Display Telemetry** is on.*
+
 **What the participant sees** (`SGC:DrawTrial`, line 962).
 
 * Black background (`backgroundSrgb`).
