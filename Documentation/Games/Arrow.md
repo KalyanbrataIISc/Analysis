@@ -1,5 +1,7 @@
 # Arrow Game — Direction Response (game id `arrow`)
 
+> **Removed from the app on 2026-11-27.** The Arrow game was replaced by Spotlight ([Spotlight.md](Spotlight.md)). This document is kept for analysing data recorded with Arrow before that date.
+
 Verified against the code at commit `af3b034` (branch `Kalyanbrata`) plus the later pre-SSVEP / double-cue / points trial-flow change. Where this document and `README.md` / `BciCore-Documentation.md` disagree, this document follows the code (see section 14).
 Shared clocks, transports, BciCore EEG logs and the per-frame stimulus logger are described in [00-Shared-Infrastructure.md](00-Shared-Infrastructure.md). This file states exactly how Arrow uses them.
 
