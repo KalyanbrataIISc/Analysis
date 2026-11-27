@@ -1,0 +1,93 @@
+<section id="leaf-math" aria-label="Worked example of the proposed leaf feedback calculation">
+<style>
+#leaf-math {display:grid;gap:1em}
+#leaf-math .pairs {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2em}
+#leaf-math .pair {display:grid;gap:.55em;align-content:start}
+#leaf-math label {display:block}
+#leaf-math .row {display:flex;justify-content:space-between;gap:.4em;align-items:baseline}
+#leaf-math output,#leaf-math .eq {font-variant-numeric:tabular-nums}
+#leaf-math .eq {font-family:ui-monospace,monospace;overflow-wrap:anywhere}
+#leaf-math .pair-result {padding:.45em 0;border-bottom:1px solid var(--border)}
+#leaf-math .outcome {display:grid;grid-template-columns:minmax(6em,.6fr) minmax(0,1.5fr) minmax(4em,.6fr);align-items:baseline;gap:.5em;padding:.35em 0}
+#leaf-math .outcome output {text-align:right;font-weight:500}
+#leaf-math details summary {width:fit-content}
+@media(max-width:450px){#leaf-math .pairs{grid-template-columns:1fr;gap:.8em}#leaf-math .outcome{grid-template-columns:1fr auto}#leaf-math .outcome .eq{grid-column:1/-1;grid-row:2}}
+</style>
+<div><h2>From four frequency scores to one meter</h2><span class="text-small">Worked example · blue target at 17 and 29 Hz · steady inputs over five updates</span></div>
+<div class="pairs">
+  <div class="pair"><h3>Pair A</h3>
+    <label class="form-label"><span class="row"><span>17 Hz · blue</span><output data-read="s17">0.675</output></span><input class="form-range" data-input="s17" type="range" min="0" max="1000" step="1" value="675"></label>
+    <label class="form-label"><span class="row"><span>19 Hz · orange</span><output data-read="s19">0.250</output></span><input class="form-range" data-input="s19" type="range" min="0" max="1000" step="1" value="250"></label>
+    <div class="pair-result eq" data-a>2 × (0.675 − 0.250) = +0.850</div>
+  </div>
+  <div class="pair"><h3>Pair B</h3>
+    <label class="form-label"><span class="row"><span>29 Hz · blue</span><output data-read="s29">0.360</output></span><input class="form-range" data-input="s29" type="range" min="0" max="1000" step="1" value="360"></label>
+    <label class="form-label"><span class="row"><span>31 Hz · orange</span><output data-read="s31">0.300</output></span><input class="form-range" data-input="s31" type="range" min="0" max="1000" step="1" value="300"></label>
+    <div class="pair-result eq" data-b>2 × (0.360 − 0.300) = +0.120</div>
+  </div>
+</div>
+<div class="pairs">
+  <label class="form-label"><span class="row"><span>Strong cutoff H</span><output data-read="h">0.60</output></span><input class="form-range" data-input="h" type="range" min="26" max="99" value="60"></label>
+  <label class="form-label"><span class="row"><span>Weak cutoff L</span><output data-read="l">0.25</output></span><input class="form-range" data-input="l" type="range" min="0" max="59" value="25"></label>
+</div>
+<div aria-live="polite">
+  <div class="outcome"><strong>Local drive</strong><span class="eq" data-local></span><output data-local-out></output></div>
+  <div class="outcome"><strong>Global drive</strong><span class="eq" data-global></span><output data-global-out></output></div>
+</div>
+<details><summary class="cursor-interaction">What happens to the game meter?</summary>
+<div class="text-small">Starting at 50%, after 100 ms at the displayed drive · normal scoring</div>
+<div class="pairs"><div>Local <output data-local-meter></output></div><div>Global <output data-global-meter></output></div></div>
+</details>
+</section>
+<script>
+(() => {
+  const root=document.getElementById('leaf-math');
+  const inputs=Object.fromEntries(Array.from(root.querySelectorAll('[data-input]'),n=>[n.dataset.input,n]));
+  const defaults={s17:675,s19:250,s29:360,s31:300,h:60,l:25};
+  const clip=v=>Math.max(-1,Math.min(1,v));
+  const f=v=>(v/1000).toFixed(3);
+  const signed=v=>(v>0?'+':'')+Number(v.toFixed(3)).toFixed(3);
+  const put=(selector,value)=>{root.querySelector(selector).textContent=value;};
+  function update(){
+    const {s17,s19,s29,s31,h,l}=Object.fromEntries(Object.entries(inputs).map(([key,input])=>[key,Number(input.value)]));
+    inputs.h.min=l+1; inputs.l.max=h-1;
+    for(const [key,input] of Object.entries(inputs)){
+      const value=key==='h'||key==='l'?(input.value/100).toFixed(2):f(input.value);
+      put('[data-read="'+key+'"]',value); input.setAttribute('aria-valuetext',value);
+    }
+    function pair(selector,target,other){
+      const raw=2*(target-other)/1000, bounded=clip(raw);
+      put(selector,'2 × ('+f(target)+' − '+f(other)+') = '+signed(raw)+(raw===bounded?'':' → '+signed(bounded)+' clipped'));
+      return Math.round(1000*bounded);
+    }
+    const a=pair('[data-a]',s17,s19), b=pair('[data-b]',s29,s31);
+    const high=Math.max(a,b), low=Math.min(a,b);
+    const strong=h*10, weak=l*10;
+    const local=Math.min(high-strong,weak-low)/1000, global=(low-strong)/1000;
+    function operand(x){return x<0?'('+f(x)+')':f(x);}
+    put('[data-local]','min('+operand(high)+' − '+f(strong)+', '+f(weak)+' − '+operand(low)+')');
+    put('[data-global]',operand(low)+' − '+f(strong));
+    for(const [key,drive] of [['local',local],['global',global]]){
+      put('[data-'+key+'-out]',signed(drive)+' '+(drive>0?'↑':drive<0?'↓':'·'));
+      const next=Math.max(0,Math.min(1,.5+.3*clip(drive)));
+      put('[data-'+key+'-meter]','50% → '+(next*100).toFixed(1)+'%');
+    }
+  }
+  function restore(saved){
+    const values={...defaults,...saved};
+    if(!Object.keys(defaults).every(k=>Number.isInteger(values[k]))||values.l<0||values.h>99||values.h<=values.l)return;
+    inputs.h.min=1;inputs.l.max=98;
+    for(const key of Object.keys(defaults))inputs[key].value=values[key];
+    update();
+  }
+  for(const input of Object.values(inputs)){
+    input.addEventListener('input',update);
+    input.addEventListener('change',()=>{
+      const values=Object.fromEntries(Object.entries(inputs).map(([k,v])=>[k,Number(v.value)]));
+      window.openai?.setWidgetState?.({privateContent:{values}})?.catch(()=>{});
+    });
+  }
+  restore(window.openai?.widgetState?.privateContent?.values);
+  window.addEventListener('openai:set_globals',e=>{if(e.detail?.globals?.widgetState)restore(e.detail.globals.widgetState.privateContent?.values)});
+})();
+</script>

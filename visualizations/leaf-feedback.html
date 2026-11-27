@@ -1,0 +1,69 @@
+<section id="leaf-nf-pairs" aria-label="Leaf feedback examples">
+<style>
+#leaf-nf-pairs{display:grid;gap:var(--font-size-base)}
+#leaf-nf-pairs .inputs{display:grid;gap:calc(var(--font-size-base)*.7)}
+#leaf-nf-pairs .signal{display:grid;grid-template-columns:minmax(8em,1fr) 2fr 5em;gap:.65em;align-items:center}
+#leaf-nf-pairs .progress-bar{transition:width .24s ease}
+#leaf-nf-pairs .readouts{display:grid;grid-template-columns:1fr 1fr;gap:1em}
+#leaf-nf-pairs .state{display:block;margin-top:.25em;font-weight:500}
+#leaf-nf-pairs .symbol{display:inline-block;min-width:1.35em}
+#leaf-nf-pairs details summary{width:fit-content}
+@media(prefers-reduced-motion:reduce){#leaf-nf-pairs .progress-bar{transition:none}}
+</style>
+<div><h2>Two signals from the blue flock</h2><div class="text-small">Blue leaves carry 17 or 29 Hz · Orange leaves carry 19 or 31 Hz</div></div>
+<div class="viz-controls" role="group" aria-label="Example signal patterns">
+<button type="button" class="btn" data-key="a" aria-pressed="true">17 Hz wins</button>
+<button type="button" class="btn" data-key="switch" aria-pressed="false">Mid-switch</button>
+<button type="button" class="btn" data-key="b" aria-pressed="false">29 Hz wins</button>
+<button type="button" class="btn" data-key="both" aria-pressed="false">Both strong</button>
+<button type="button" class="btn" data-key="neither" aria-pressed="false">Both weak</button>
+</div>
+<div class="inputs" aria-label="Illustrative pair advantages for blue">
+<div class="signal"><span>17 vs 19 Hz</span><div class="progress" aria-hidden="true"><div class="progress-bar" data-bar="a" style="width:85%;background:var(--viz-series-1)"></div></div><span data-word="a">Strong</span></div>
+<div class="signal"><span>29 vs 31 Hz</span><div class="progress" aria-hidden="true"><div class="progress-bar" data-bar="b" style="width:12%;background:var(--viz-series-2)"></div></div><span data-word="b">Weak</span></div>
+</div>
+<div class="readouts" aria-live="polite">
+<div><span>Local meter</span><strong class="state"><span class="symbol" data-dir="local" aria-hidden="true">↑</span><span data-out="local">Rises</span></strong></div>
+<div><span>Global meter</span><strong class="state"><span class="symbol" data-dir="global" aria-hidden="true">↓</span><span data-out="global">Falls</span></strong></div>
+</div>
+<div class="text-small" data-note>One strong pair earns local feedback. The weak pair limits global feedback.</div>
+<details><summary class="cursor-interaction">Pointing and moving questions</summary>
+<table class="table table-sm"><caption class="sr-only">Share of all trials for each cue and question</caption><thead><tr><th>Training cue</th><th>Ask pointing</th><th>Ask moving</th></tr></thead><tbody><tr><th>Local</th><td>25%</td><td>25%</td></tr><tr><th>Global</th><td>25%</td><td>25%</td></tr></tbody></table></details>
+</section>
+<script>
+(() => {
+  const root = document.getElementById('leaf-nf-pairs');
+  const buttons = [...root.querySelectorAll('[data-key]')];
+  const examples = {
+    a: [85,12,'One strong pair earns local feedback. The weak pair limits global feedback.'],
+    switch: [43,44,'17 Hz → brief overlap → 29 Hz. During the switch allowance, the local meter holds.'],
+    b: [12,85,'The other pair can carry the local reward just as well.'],
+    both: [80,77,'Both pairs clear the strong threshold. The weaker one sets the global drive.'],
+    neither: [10,12,'Two equally weak signals earn no progress under either cue.']
+  };
+  function show(key) {
+    if (!Object.hasOwn(examples,key)) key='a';
+    const [a,b,note] = examples[key];
+    for(const btn of buttons) btn.setAttribute('aria-pressed',String(btn.dataset.key===key));
+    for(const [id,value] of [['a',a],['b',b]]) {
+      root.querySelector('[data-bar="'+id+'"]').style.width=value+'%';
+      root.querySelector('[data-word="'+id+'"]').textContent=value>60?'Strong':value<25?'Weak':'Middle';
+    }
+    const local=key==='switch'?0:Math.min(Math.max(a,b)-60,25-Math.min(a,b));
+    const global=Math.min(a,b)-60;
+    for(const [id,drive] of [['local',local],['global',global]]) {
+      root.querySelector('[data-dir="'+id+'"]').textContent=drive>0?'↑':drive<0?'↓':'Ⅱ';
+      root.querySelector('[data-out="'+id+'"]').textContent=drive>0?'Rises':drive<0?'Falls':'Holds briefly';
+    }
+    root.querySelector('[data-note]').textContent=note;
+  }
+  for(const btn of buttons) btn.addEventListener('click',() => {
+    show(btn.dataset.key);
+    window.openai?.setWidgetState?.({privateContent:{example:btn.dataset.key}})?.catch(()=>{});
+  });
+  show(window.openai?.widgetState?.privateContent?.example);
+  window.addEventListener('openai:set_globals',e=>{
+    if(e.detail?.globals?.widgetState) show(e.detail.globals.widgetState.privateContent?.example);
+  });
+})();
+</script>
