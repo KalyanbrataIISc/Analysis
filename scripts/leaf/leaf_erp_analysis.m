@@ -532,7 +532,7 @@ len = diff([idx; numel(marker) + 1]);
 code = marker(idx);
 keep = code ~= 0 & len >= minLen;
 idx = idx(keep); code = code(keep);
-dup = [false; diff(code) == 0 & diff(idx) <= mergeSamples];   % a glitch split one latched run
+dup = [false(min(numel(idx), 1), 1); diff(code) == 0 & diff(idx) <= mergeSamples];   % a glitch split one latched run
 ev.sample = idx(~dup); ev.code = code(~dup);
 end
 

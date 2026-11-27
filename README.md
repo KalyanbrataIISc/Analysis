@@ -8,6 +8,7 @@ Files are named by **recording date (YYYY-MM-DD)**, so data and plots for one se
 | Folder | Contents |
 |---|---|
 | `scripts/leaf/` | **Current analysis.** Self-contained MATLAB scripts for one day of Leaf-game blocks |
+| `scripts/spotlight/` | Same for the Spotlight game (four-disc covert-attention SSVEP, `Documentation/Games/Spotlight.md`) |
 | `matlab/` | Real-time acquisition/experiment scripts (`RT_acquisition_CCA.m`, `RT_experiment_CCA.m`); the dynamic CCA in `scripts/` follows these |
 | `notebooks/` | Earlier Python analysis notebooks, one per session/question (e.g. `2026-11-04_leaf_dynamics.ipynb`) |
 | `referenceScript/` | Python that rebuilds game frames from the logs: gameplay videos (`video/`, git-ignored) and explanatory figures (`referenceScript/results/`). See its README |
@@ -33,6 +34,7 @@ from the script's own location, so the working directory does not matter.
 | Script | Output folder | Plots |
 |---|---|---|
 | `leaf_ssvep_analysis.m` | `plots/<date>_leaf_matlab/` | 1 session spectrum · 2 CCA-projected spectrum · 3 reveal-locked CCA score (target vs non-target) · 4 reveal-locked SSVEP power · 5 RT by block · 6 time-to-reveal by block |
+| `spotlight/spotlight_ssvep_analysis.m` | `plots/<date>_spotlight_matlab/` | 1 EEG spectrum (stimulus epochs) · 2 CCA-projected spectrum · 3 trial-start-locked CCA score, one figure per trial type (6), named by cued frequency, with subplots 17 vs 19 Hz and 29 vs 31 Hz · 4 same for the SSVEP power of the CCA projection (6) |
 | `leaf_rt_congruency_cca_analysis.m` | `plots/<date>_leaf_rt_congruency_matlab/` | 1 RT congruent vs incongruent (rule repetition), by rule × session half · 2 RT vs max pre-reveal CCA score difference · 3 RT vs max pre-reveal SSVEP power difference |
 
 Each run writes PNG + FIG figures, `trials.csv` (one row per trial) and `results.mat` (`cfg` and results).
